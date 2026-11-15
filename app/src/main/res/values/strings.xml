@@ -479,6 +479,7 @@
     <string name="replace_scope">Replacement object. Book name or source url is available</string>
     <string name="replace_preset_line_start">Replace opening paragraph</string>
     <string name="replace_preset_line_contains">Replace whole paragraph</string>
+    <string name="replace_preset_all_after">Replace all following text</string>
     <string name="replace_preset_none">No preset</string>
     <string name="replace_scope_cur_book">Replace current book</string>
     <string name="replace_scope_cur_source">Replace current book source</string>

@@ -48,6 +48,9 @@ class ReplaceEditActivity :
 
         private const val PREVIEW_DEBOUNCE_MILLIS = 250L
 
+        /** 「替换所有后文」预设追加在规则尾部的正则，可跨行匹配其后全部内容 */
+        private const val REGEX_ALL_AFTER = "[\\s\\S]*"
+
         fun startIntent(
             context: Context,
             id: Long = -1,
@@ -212,6 +215,13 @@ class ReplaceEditActivity :
                 binding.etReplaceRule.setText(".*$it.*")
             }
         }
+        binding.rbPresetAllAfter.setOnClickListener {
+            upPresetRadioChecked(binding.rbPresetAllAfter)
+            //在替换规则输入框文字尾部追加[\s\S]*，匹配选中文字之后的全部内容
+            val pattern = binding.etReplaceRule.text?.toString().orEmpty()
+            val base = pattern.removeSuffix(REGEX_ALL_AFTER)
+            binding.etReplaceRule.setText("$base$REGEX_ALL_AFTER")
+        }
         binding.rbPresetNone.setOnClickListener {
             upPresetRadioChecked(binding.rbPresetNone)
             selectedPattern?.let {
@@ -257,13 +267,14 @@ class ReplaceEditActivity :
     }
 
     /**
-     * 三个正则预设按钮是平铺在 LinearLayout 里三等分排列的，不在 RadioGroup 中，
+     * 四个正则预设按钮是平铺在 LinearLayout 里等分排列的，不在 RadioGroup 中，
      * 系统不会做互斥，需要手动保证同一时间只有一个处于选中态。
      */
     private fun upPresetRadioChecked(checked: ThemeRadioButton) {
         listOf(
             binding.rbPresetLineStart,
             binding.rbPresetLineContains,
+            binding.rbPresetAllAfter,
             binding.rbPresetNone
         ).forEach {
             it.isChecked = it === checked
