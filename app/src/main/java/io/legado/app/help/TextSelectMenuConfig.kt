@@ -68,8 +68,14 @@ data class TextSelectMenuConfig(
             KEY_PROCESS_TEXT
         )
 
-        val DEFAULT_BAR = listOf(KEY_REPLACE, KEY_COPY, KEY_BOOKMARK, KEY_HIGHLIGHT, KEY_ALOUD)
-        val DEFAULT_MORE = listOf(KEY_DICT, KEY_SEARCH, KEY_BROWSER, KEY_SHARE, KEY_PROCESS_TEXT)
+        val DEFAULT_BAR = listOf(KEY_REPLACE, KEY_COPY, KEY_DICT, KEY_ALOUD, KEY_BROWSER)
+        val DEFAULT_MORE = listOf(KEY_BOOKMARK, KEY_HIGHLIGHT, KEY_SEARCH, KEY_SHARE, KEY_PROCESS_TEXT)
+
+        /** 旧版本出厂布局，用于识别未经自定义的旧配置并升级为新默认布局 */
+        val legacyDefault = TextSelectMenuConfig(
+            bar = listOf(KEY_REPLACE, KEY_COPY, KEY_BOOKMARK, KEY_HIGHLIGHT, KEY_ALOUD),
+            more = listOf(KEY_DICT, KEY_SEARCH, KEY_BROWSER, KEY_SHARE, KEY_PROCESS_TEXT)
+        )
 
         private val gson = Gson()
 

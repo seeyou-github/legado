@@ -12,12 +12,25 @@ class TextSelectMenuConfigTest {
         val config = TextSelectMenuConfig.default()
 
         assertEquals(
-            listOf("replace", "copy", "bookmark", "highlight", "aloud"),
+            listOf("replace", "copy", "dict", "aloud", "browser"),
             config.bar
         )
         assertEquals(
-            listOf("dict", "search", "browser", "share", "processText"),
+            listOf("bookmark", "highlight", "search", "share", "processText"),
             config.more
+        )
+    }
+
+    @Test
+    fun legacyDefaultDiffersFromCurrentDefault() {
+        assertFalse(TextSelectMenuConfig.legacyDefault == TextSelectMenuConfig.default())
+        assertEquals(
+            listOf("replace", "copy", "bookmark", "highlight", "aloud"),
+            TextSelectMenuConfig.legacyDefault.bar
+        )
+        assertEquals(
+            listOf("dict", "search", "browser", "share", "processText"),
+            TextSelectMenuConfig.legacyDefault.more
         )
     }
 
