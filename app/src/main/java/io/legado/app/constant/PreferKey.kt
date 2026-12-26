@@ -205,6 +205,7 @@ object PreferKey {
     const val highlightActionTrigger = "highlightActionTrigger"
     const val keyPageOnLongPress = "keyPageOnLongPress"
     const val volumeKeyPage = "volumeKeyPage"
+    const val bluetoothHeadsetPage = "bluetoothHeadsetPage"
     const val volumeKeyPageOnPlay = "volumeKeyPageOnPlay"
     const val mouseWheelPage = "mouseWheelPage"
     const val recordHeapDump = "recordHeapDump"

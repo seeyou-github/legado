@@ -763,6 +763,9 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val volumeKeyPage
         get() = appCtx.getPrefBoolean(PreferKey.volumeKeyPage, true)
 
+    val bluetoothHeadsetPage
+        get() = appCtx.getPrefBoolean(PreferKey.bluetoothHeadsetPage, false)
+
     val volumeKeyPageOnPlay
         get() = appCtx.getPrefBoolean(PreferKey.volumeKeyPageOnPlay, true)
 

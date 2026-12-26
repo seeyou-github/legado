@@ -128,6 +128,13 @@
 
     <io.legado.app.lib.prefs.SwitchPreference
         android:defaultValue="false"
+        android:key="bluetoothHeadsetPage"
+        android:title="@string/bluetooth_headset_page"
+        app:iconSpaceReserved="false"
+        app:isBottomBackground="true" />
+
+    <io.legado.app.lib.prefs.SwitchPreference
+        android:defaultValue="false"
         android:key="volumeKeyPageOnPlay"
         android:title="@string/volume_key_page_on_play"
         app:iconSpaceReserved="false"

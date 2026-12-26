@@ -954,6 +954,16 @@ class ReadBookActivity : BaseReadBookActivity(),
         val action = event.action
         val isDown = action == 0
 
+        if (AppConfig.bluetoothHeadsetPage &&
+            !BaseReadAloudService.isRun &&
+            isBluetoothHeadsetKey(keyCode)
+        ) {
+            if (isDown && event.repeatCount == 0) {
+                bluetoothHeadsetPage()
+            }
+            return true
+        }
+
         if (keyCode == KeyEvent.KEYCODE_MENU) {
             if (isDown && !binding.readMenu.canShowMenu) {
                 binding.readMenu.runMenuIn()
@@ -1380,6 +1390,34 @@ class ReadBookActivity : BaseReadBookActivity(),
         } else {
             keyPageDebounce(direction, mouseWheel = true, longPress = false)
         }
+    }
+
+    /**
+     * 蓝牙耳机按键翻页
+     */
+    private fun isBluetoothHeadsetKey(keyCode: Int): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_STOP,
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+            KeyEvent.KEYCODE_MEDIA_REWIND,
+            KeyEvent.KEYCODE_MEDIA_RECORD -> true
+
+            else -> false
+        }
+    }
+
+    private fun bluetoothHeadsetPage(): Boolean {
+        if (!AppConfig.bluetoothHeadsetPage || BaseReadAloudService.isRun) {
+            return false
+        }
+        handleKeyPage(PageDirection.NEXT, longPress = false)
+        return true
     }
 
     /**
@@ -2890,6 +2928,11 @@ class ReadBookActivity : BaseReadBookActivity(),
                 onClickReadAloud()
             } else {
                 ReadBook.readAloud(!BaseReadAloudService.pause)
+            }
+        }
+        observeEvent<Boolean>(EventBus.BLUETOOTH_HEADSET_PAGE) {
+            if (it) {
+                bluetoothHeadsetPage()
             }
         }
         observeEvent<ArrayList<Int>>(EventBus.UP_CONFIG) { values ->

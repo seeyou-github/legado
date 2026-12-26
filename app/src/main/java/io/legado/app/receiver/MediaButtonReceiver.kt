@@ -46,6 +46,13 @@ class MediaButtonReceiver : BroadcastReceiver() {
                 val action: Int = keyEvent.action
                 if (action == KeyEvent.ACTION_DOWN) {
                     LogUtils.d(TAG, "Receive mediaButton event, keycode:$keycode")
+                    if (AppConfig.bluetoothHeadsetPage &&
+                        !BaseReadAloudService.isRun &&
+                        LifecycleHelp.getTopActivity() is ReadBookActivity
+                    ) {
+                        postEvent(EventBus.BLUETOOTH_HEADSET_PAGE, true)
+                        return true
+                    }
                     when (keycode) {
                         KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
                             if (context.getPrefBoolean("mediaButtonPerNext", false)) {

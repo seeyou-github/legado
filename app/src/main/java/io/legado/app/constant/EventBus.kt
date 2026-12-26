@@ -2,6 +2,7 @@ package io.legado.app.constant
 
 object EventBus {
     const val MEDIA_BUTTON = "mediaButton"
+    const val BLUETOOTH_HEADSET_PAGE = "bluetoothHeadsetPage"
     const val RECREATE = "RECREATE"
     const val UP_BOOKSHELF = "upBookToc"
     const val UP_BOOKS_TOC = "upBooksToc"
