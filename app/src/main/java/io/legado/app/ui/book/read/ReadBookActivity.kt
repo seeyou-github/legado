@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.support.v4.media.session.MediaSessionCompat
 import android.view.Gravity
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -85,6 +86,7 @@ import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.isJsonObject
 import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.MobiFile
+import io.legado.app.receiver.MediaButtonReceiver
 import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.receiver.TimeBatteryReceiver
 import io.legado.app.service.BaseReadAloudService
@@ -276,6 +278,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var bookmarkBookKey: Pair<String, String>? = null
     private var bookmarks: List<Bookmark> = emptyList()
     private var tts: TTS? = null
+    private var bluetoothHeadsetMediaSession: MediaSessionCompat? = null
     val textActionMenu: TextActionMenu by lazy {
         TextActionMenu(this, this)
     }
@@ -461,10 +464,12 @@ class ReadBookActivity : BaseReadBookActivity(),
                 ReadBook.syncProgress({ progress -> sureNewProgress(progress) })
             }
         }
+        upBluetoothHeadsetMediaSession()
     }
 
     override fun onPause() {
         super.onPause()
+        bluetoothHeadsetMediaSession?.isActive = false
         binding.readView.cancelTouchGestures()
         autoPageStop()
         backupJob?.cancel()
@@ -1395,6 +1400,48 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 蓝牙耳机按键翻页
      */
+    fun upBluetoothHeadsetMediaSession() {
+        if (AppConfig.bluetoothHeadsetPage) {
+            getBluetoothHeadsetMediaSession()
+        }
+        bluetoothHeadsetMediaSession?.isActive =
+            AppConfig.bluetoothHeadsetPage && !BaseReadAloudService.isRun
+    }
+
+    private fun getBluetoothHeadsetMediaSession(): MediaSessionCompat {
+        return bluetoothHeadsetMediaSession ?: MediaSessionCompat(
+            this, "bluetoothHeadsetPage"
+        ).apply {
+            setFlags(
+                MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
+                        MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+            )
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
+                    if (!AppConfig.bluetoothHeadsetPage) {
+                        return super.onMediaButtonEvent(mediaButtonEvent)
+                    }
+                    if (BaseReadAloudService.isRun) {
+                        return MediaButtonReceiver.handleIntent(
+                            this@ReadBookActivity, mediaButtonEvent
+                        )
+                    }
+                    @Suppress("DEPRECATION")
+                    val keyEvent = mediaButtonEvent.getParcelableExtra<KeyEvent>(
+                        Intent.EXTRA_KEY_EVENT
+                    )
+                    if (keyEvent == null ||
+                        keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0
+                    ) {
+                        bluetoothHeadsetPage()
+                    }
+                    return true
+                }
+            })
+            bluetoothHeadsetMediaSession = this
+        }
+    }
+
     private fun isBluetoothHeadsetKey(keyCode: Int): Boolean {
         return when (keyCode) {
             KeyEvent.KEYCODE_HEADSETHOOK,
@@ -2905,6 +2952,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             ReadBook.dropTempReplaceDisabledChapters(disabledIndex)
         }
         tts?.clearTts()
+        bluetoothHeadsetMediaSession?.release()
+        bluetoothHeadsetMediaSession = null
         textActionMenu.dismiss()
         popupAction.dismiss()
         readerOverflowPopup?.dismiss()
@@ -2967,6 +3016,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             updateReadAloudFloatBar()
         }
         observeEvent<Int>(EventBus.ALOUD_STATE) {
+            upBluetoothHeadsetMediaSession()
             if (it == Status.STOP || it == Status.PAUSE) {
                 ReadBook.curTextChapter?.let { textChapter ->
                     val page = textChapter.getPageByReadPos(ReadBook.durChapterPos)

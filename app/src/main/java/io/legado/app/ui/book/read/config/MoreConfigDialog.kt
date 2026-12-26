@@ -165,6 +165,10 @@ class MoreConfigDialog : BasePrefDialogFragment() {
                     ReadBook.callBack?.upPageAnim()
                 }
 
+                PreferKey.bluetoothHeadsetPage -> {
+                    (activity as? ReadBookActivity)?.upBluetoothHeadsetMediaSession()
+                }
+
                 PreferKey.pullToToggleBookmark -> {
                     (activity as? ReadBookActivity)?.upBookmarkIndicator()
                 }
