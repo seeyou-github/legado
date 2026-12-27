@@ -1515,10 +1515,41 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun keyPage(direction: PageDirection) {
+        if (direction != PageDirection.NONE) {
+            screenOffTimerStartByKeyPage()
+        }
         binding.readView.cancelTouchGestures()
         binding.readView.cancelSelect()
         binding.readView.pageDelegate?.isCancel = false
         binding.readView.pageDelegate?.keyTurnPage(direction)
+    }
+
+    /**
+     * 按键翻页时重置息屏计时
+     * 蓝牙耳机按键经 MediaSession 分发，不会重置系统用户活动计时，
+     * 因此这里主动保持屏幕常亮并按超时时间重新计时
+     */
+    private fun screenOffTimerStartByKeyPage() {
+        handler.post {
+            if (screenTimeOut < 0) {
+                keepScreenOn(true)
+                handler.removeCallbacks(screenOffRunnable)
+                return@post
+            }
+            val sysTimeOut = sysScreenOffTime.toLong()
+            val timeOut = if (screenTimeOut > 0) {
+                maxOf(screenTimeOut, sysTimeOut)
+            } else {
+                sysTimeOut
+            }
+            if (timeOut > 0) {
+                keepScreenOn(true)
+                handler.removeCallbacks(screenOffRunnable)
+                handler.postDelayed(screenOffRunnable, timeOut)
+            } else {
+                keepScreenOn(false)
+            }
+        }
     }
 
     override fun upMenuView() {
